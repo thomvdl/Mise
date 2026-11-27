@@ -24,7 +24,7 @@ class PictureController extends Controller
     {
         $validated = $request->validate([
             'files' => ['required', 'array', 'min:1'],
-            'files.*' => ['image', 'max:2048'],
+            'files.*' => ['image', 'max:10240'],
         ]);
 
         // URL relative (jamais `Storage::disk('public')->url()`, qui préfixe avec APP_URL — figé

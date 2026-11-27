@@ -403,7 +403,7 @@ export class FicheTechniqueForm implements OnInit {
       error: () => {
         this.uploadingPhotos.set(false);
         this.photoError.set(
-          "Une erreur est survenue lors de l'import (formats acceptés : jpg, png, gif, webp — 2 Mo max par fichier).",
+          "Une erreur est survenue lors de l'import (formats acceptés : jpg, png, gif, webp — 10 Mo max par fichier).",
         );
       },
     });
