@@ -23,6 +23,7 @@ use App\Http\Controllers\NettoyageTacheController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\PictureController;
 use App\Http\Controllers\PrinterController;
+use App\Http\Controllers\RecipeAiController;
 use App\Http\Controllers\PrintedLabelController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ShoppingItemController;
@@ -181,5 +182,11 @@ Route::middleware('auth:sanctum')->group(function () {
         // directement (voir PrintedLabelController::printZebra).
         Route::get('settings', [SettingController::class, 'index']);
         Route::put('settings/{key}', [SettingController::class, 'update']);
+
+        // Conversion d'une recette copiée en fiche technique via l'API Claude (onglet « Copier une
+        // recette » de l'import). La clé a ses propres routes pour ne jamais sortir par /settings.
+        Route::get('recipe-ai/status', [RecipeAiController::class, 'status']);
+        Route::put('recipe-ai/key', [RecipeAiController::class, 'updateKey']);
+        Route::post('recipe-ai/convert', [RecipeAiController::class, 'convert']);
     });
 });

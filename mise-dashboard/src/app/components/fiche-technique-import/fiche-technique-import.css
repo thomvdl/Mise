@@ -67,3 +67,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+.import-tabs {
+  display: flex;
+  gap: 8px;
+  margin: -8px 0 16px;
+}
+
+.import-servings {
+  max-width: 160px;
+}
+
+.import-unit-warning {
+  display: block;
+  font-size: 12px;
+}
+
+.import-suggestion {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  text-align: left;
+}

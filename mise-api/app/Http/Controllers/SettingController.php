@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Services\RecipeConverter;
 use Illuminate\Http\Request;
 
 /**
@@ -12,13 +13,18 @@ use Illuminate\Http\Request;
  */
 class SettingController extends Controller
 {
+    /** Réglages secrets, gérés par leur propre contrôleur : jamais listés ni écrits ici. */
+    private const PRIVATE_KEYS = [RecipeConverter::SETTING_KEY];
+
     public function index()
     {
-        return Setting::all(['key', 'value']);
+        return Setting::whereNotIn('key', self::PRIVATE_KEYS)->get(['key', 'value']);
     }
 
     public function update(Request $request, string $key)
     {
+        abort_if(in_array($key, self::PRIVATE_KEYS, true), 404);
+
         $validated = $request->validate([
             'value' => ['nullable', 'string', 'max:255'],
         ]);

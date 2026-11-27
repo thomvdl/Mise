@@ -23,5 +23,6 @@ export class Parametres {
     { label: 'Friteuses', description: 'Friteuses et durée de vie de l\'huile', path: '/friteuses' },
     { label: 'Imprimantes', description: 'Étiqueteuses Zebra et tickets thermiques, par poste', path: '/parametres/impression' },
     { label: "Types d'étiquettes", description: 'Noms, DLC par défaut et icônes des types d\'étiquette', path: '/parametres/types-etiquettes' },
+    { label: 'Assistant Claude', description: 'Clé API pour convertir une recette copiée en fiche technique', path: '/parametres/claude' },
   ];
 }

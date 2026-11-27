@@ -1,0 +1,61 @@
+<div class="page-header">
+  <h1 class="page-title">Assistant Claude</h1>
+  <div class="page-actions">
+    <a class="btn btn-ghost" routerLink="/parametres">Retour</a>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="section-title">Clé API</div>
+
+  <p class="form-hint">
+    Utilisée par l'onglet « Copier une recette » de l'import de fiches techniques. Il s'agit d'une clé de l'API
+    Anthropic (elle commence par <code>sk-ant-</code>), à créer sur
+    <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>
+    — un abonnement Claude ou Claude Code ne suffit pas, l'API est facturée à l'usage. La clé est chiffrée côté
+    serveur et n'est plus jamais réaffichée.
+  </p>
+
+  <p class="claude-status">
+    @if (status(); as current) {
+      @if (current.configured) {
+        <span class="badge claude-badge-ok">Configurée</span>
+        <span class="form-hint">se termine par …{{ current.key_hint }}</span>
+      } @else {
+        <span class="badge claude-badge-missing">Non configurée</span>
+      }
+    } @else {
+      <span class="form-hint">Chargement…</span>
+    }
+  </p>
+
+  <div class="form-field">
+    <label class="form-label" for="claude-key">
+      {{ status()?.configured ? 'Remplacer la clé' : 'Nouvelle clé' }}
+    </label>
+    <input
+      id="claude-key"
+      class="form-input"
+      type="password"
+      autocomplete="off"
+      placeholder="sk-ant-…"
+      [value]="keyInput()"
+      (input)="onKeyInput($event)" />
+  </div>
+
+  @if (message()) {
+    <p class="form-hint">{{ message() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="form-error">{{ errorMessage() }}</p>
+  }
+
+  <div class="form-actions">
+    @if (status()?.configured) {
+      <button type="button" class="btn btn-danger" [disabled]="saving()" (click)="remove()">Supprimer la clé</button>
+    }
+    <button type="button" class="btn btn-primary" [disabled]="saving() || !keyInput().trim()" (click)="save()">
+      Enregistrer
+    </button>
+  </div>
+</div>

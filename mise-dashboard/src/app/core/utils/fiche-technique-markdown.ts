@@ -80,17 +80,23 @@ function parseIngredientLine(line: string, group: string | null): ParsedIngredie
   };
 }
 
-function parseStepLine(line: string): ParsedStepLine {
+/** Minuteur en fin d'étape : « (30 min) », mais aussi « (2 h) », « (1 h 30) », « (1h30) » ou
+ * « (1 h 30 min) » — avant, seules les minutes étaient lues et une durée en heures était
+ * silencieusement ignorée (étape importée sans minuteur). */
+const STEP_TIMER = /\(\s*(?:(\d+)\s*h\s*(?:(\d+)\s*(?:min)?)?|(\d+)\s*min)\s*\)\s*$/i;
+
+export function parseStepLine(line: string): ParsedStepLine {
   const body = line.replace(/^\d+[.)]\s*/, '').trim();
-  const timerMatch = body.match(/\(\s*(\d+)\s*min\s*\)\s*$/i);
+  const timerMatch = body.match(STEP_TIMER);
 
   if (!timerMatch || timerMatch.index === undefined) {
     return { instruction: body, timerMinutes: null };
   }
 
+  const [, hours, hourMinutes, minutes] = timerMatch;
   return {
     instruction: body.slice(0, timerMatch.index).trim(),
-    timerMinutes: Number(timerMatch[1]),
+    timerMinutes: hours !== undefined ? Number(hours) * 60 + Number(hourMinutes ?? 0) : Number(minutes),
   };
 }
 

@@ -112,6 +112,7 @@ describe('menuToMarkdown', () => {
                   equipment: null,
                   mise_en_place: null,
                   plating: null,
+                  plating_schema: null,
                   chef_tip: null,
                   haccp: null,
                   conservation: null,

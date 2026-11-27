@@ -283,6 +283,11 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./components/label-type-settings/label-type-settings').then((m) => m.LabelTypeSettings),
           },
+          {
+            path: 'claude',
+            loadComponent: () =>
+              import('./components/claude-settings/claude-settings').then((m) => m.ClaudeSettings),
+          },
         ],
       },
 

@@ -13,6 +13,27 @@
   </div>
 </div>
 
+<div class="import-tabs" role="tablist" aria-label="Source de l'import">
+  <button
+    type="button"
+    role="tab"
+    class="btn btn-sm"
+    [class.btn-primary]="mode() === 'markdown'"
+    [attr.aria-selected]="mode() === 'markdown'"
+    (click)="setMode('markdown')">
+    Fichier markdown
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="btn btn-sm"
+    [class.btn-primary]="mode() === 'recipe'"
+    [attr.aria-selected]="mode() === 'recipe'"
+    (click)="setMode('recipe')">
+    Copier une recette
+  </button>
+</div>
+
 <p class="form-hint import-tip">
   Collez une ou plusieurs fiches à la suite dans le même texte — chacune commence simplement par son propre titre
   « # Nom de la fiche », pas besoin de séparateur particulier. Une ligne d'ingrédient peut aussi référencer une
@@ -25,14 +46,70 @@
 }
 
 <div class="import-layout">
-  <div class="form-card">
-    <div class="section-title">Texte markdown</div>
-    <textarea
-      class="form-textarea import-textarea"
-      [value]="markdownText()"
-      (input)="onTextInput($event)"
-      spellcheck="false"></textarea>
-  </div>
+  @if (mode() === 'markdown') {
+    <div class="form-card">
+      <div class="section-title">Texte markdown</div>
+      <textarea
+        class="form-textarea import-textarea"
+        [value]="markdownText()"
+        (input)="onTextInput($event)"
+        spellcheck="false"></textarea>
+    </div>
+  } @else {
+    <div class="form-card">
+      <div class="section-title">Recette copiée d'un site</div>
+
+      @if (aiConfigured() === false) {
+        <p class="form-error">
+          Aucune clé API Claude n'est enregistrée.
+          <a routerLink="/parametres/claude">Ajoutez-la dans Paramètres → Assistant Claude</a> pour utiliser cet onglet.
+        </p>
+      }
+
+      <p class="form-hint">
+        Sur la page de la recette, sélectionnez tout (⌘A / Ctrl+A), copiez et collez ici : publicités et menus du
+        site peuvent rester, Claude n'en garde que la recette. Elle est convertie au format d'import, mise à l'échelle
+        et rattachée aux ingrédients existants, puis s'affiche dans l'onglet « Fichier markdown » pour relecture —
+        rien n'est créé avant d'avoir cliqué sur « Créer ».
+      </p>
+
+      <div class="form-field import-servings">
+        <label class="form-label" for="recipe-servings">Portions voulues</label>
+        <input
+          id="recipe-servings"
+          class="form-input"
+          type="number"
+          min="1"
+          [value]="recipeServings()"
+          (input)="onServingsInput($event)" />
+      </div>
+
+      <textarea
+        class="form-textarea import-textarea"
+        placeholder="Collez ici le texte de la page de la recette…"
+        [value]="recipeText()"
+        [disabled]="converting()"
+        (input)="onRecipeInput($event)"></textarea>
+
+      @if (convertError()) {
+        <p class="form-error">{{ convertError() }}</p>
+      }
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="converting() || !recipeText().trim() || aiConfigured() === false"
+          (click)="convert()">
+          @if (converting()) {
+            Conversion en cours… (jusqu'à une minute)
+          } @else {
+            Convertir en fiche technique
+          }
+        </button>
+      </div>
+    </div>
+  }
 
   <div class="form-card">
     <div class="section-title">
@@ -80,7 +157,13 @@
 
               <div class="form-field">
                 <span class="form-label">Portions / Difficulté</span>
-                <span>{{ fiche.servings ?? 10 }} pers. — {{ fiche.difficulty ?? 1 }}/3</span>
+                <span>{{ fiche.servings ?? 10 }} pers. — {{ fiche.difficulty ?? 1 }}/{{ difficultyMax }}</span>
+                @if (r.difficultyOutOfRange) {
+                  <span class="form-error">
+                    Difficulté de 1 à {{ difficultyMax }} — sera ramenée à
+                    {{ fiche.difficulty! > difficultyMax ? difficultyMax : 1 }}
+                  </span>
+                }
               </div>
             </div>
 
@@ -124,10 +207,24 @@
                           }
                         </td>
                         <td>
-                          @if (match.existing) {
+                          @if (match.existing; as existing) {
                             <span class="form-hint">Existant</span>
+                            @if (match.unitMismatch) {
+                              <span class="form-error import-unit-warning">
+                                Unité de la base : {{ existing.unit }} — quantité lue en {{ existing.unit }}
+                              </span>
+                            }
                           } @else {
                             <span class="badge badge-new">Sera créé</span>
+                            @for (suggestion of match.suggestions; track suggestion.id) {
+                              <button
+                                type="button"
+                                class="btn btn-ghost btn-sm import-suggestion"
+                                [title]="'Remplacer par l’ingrédient existant « ' + suggestion.name + ' » (' + suggestion.unit + ')'"
+                                (click)="useExistingIngredient(match.line.name, suggestion)">
+                                Utiliser « {{ suggestion.name }} »
+                              </button>
+                            }
                           }
                         </td>
                       </tr>

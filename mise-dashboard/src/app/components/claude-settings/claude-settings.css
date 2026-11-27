@@ -1,0 +1,13 @@
+.claude-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.claude-badge-ok {
+  --card-color: var(--accent-green);
+}
+
+.claude-badge-missing {
+  --card-color: var(--accent-copper);
+}

@@ -3,6 +3,7 @@ import {
   ficheTechniqueToMarkdown,
   parseFicheTechniqueMarkdown,
   parseMultipleFicheTechniques,
+  parseStepLine,
   splitFicheTechniqueBlocks,
 } from './fiche-technique-markdown';
 
@@ -55,8 +56,8 @@ describe('parseFicheTechniqueMarkdown', () => {
     expect(result.description).toBe('Crêpes classiques pour le brunch du dimanche.');
     expect(result.equipment).toEqual(['Fouet', 'Poêle antiadhésive']);
     expect(result.ingredients).toEqual([
-      { name: 'Farine de blé', quantity: 0.5, unit: 'kg', group: null },
-      { name: 'Oeufs', quantity: 4, unit: 'pièce', group: null },
+      { name: 'Farine de blé', quantity: 0.5, unit: 'kg', group: null, isComponent: false },
+      { name: 'Oeufs', quantity: 4, unit: 'pièce', group: null, isComponent: false },
     ]);
     expect(result.miseEnPlace).toBe('Sortir le beurre à température ambiante.');
     expect(result.steps).toEqual([
@@ -85,7 +86,7 @@ describe('parseFicheTechniqueMarkdown', () => {
   it('parses an ingredient line without a resolvable quantity', () => {
     const result = parseFicheTechniqueMarkdown('# Fiche\n\n## Ingrédients\n- Sel\n');
 
-    expect(result.ingredients).toEqual([{ name: 'Sel', quantity: null, unit: '', group: null }]);
+    expect(result.ingredients).toEqual([{ name: 'Sel', quantity: null, unit: '', group: null, isComponent: false }]);
   });
 
   it('groups ingredients under "### Groupe" sub-headings within the Ingrédients section', () => {
@@ -94,10 +95,10 @@ describe('parseFicheTechniqueMarkdown', () => {
     );
 
     expect(result.ingredients).toEqual([
-      { name: 'Sel', quantity: null, unit: '', group: null },
-      { name: 'Farine', quantity: 0.5, unit: 'kg', group: 'Pâte' },
-      { name: 'Oeufs', quantity: 2, unit: 'pièce', group: 'Pâte' },
-      { name: 'Beurre', quantity: 0.05, unit: 'kg', group: 'Sauce' },
+      { name: 'Sel', quantity: null, unit: '', group: null, isComponent: false },
+      { name: 'Farine', quantity: 0.5, unit: 'kg', group: 'Pâte', isComponent: false },
+      { name: 'Oeufs', quantity: 2, unit: 'pièce', group: 'Pâte', isComponent: false },
+      { name: 'Beurre', quantity: 0.05, unit: 'kg', group: 'Sauce', isComponent: false },
     ]);
   });
 });
@@ -116,6 +117,7 @@ describe('ficheTechniqueToMarkdown', () => {
       equipment: ['Fouet', 'Poêle antiadhésive'],
       mise_en_place: 'Sortir le beurre à température ambiante.',
       plating: 'Empiler les crêpes en éventail.',
+      plating_schema: null,
       chef_tip: 'Laisser reposer la pâte plus longtemps si possible.',
       haccp: 'Respecter la chaîne du froid.',
       conservation: 'Se conserve 48h au réfrigérateur.',
@@ -124,11 +126,11 @@ describe('ficheTechniqueToMarkdown', () => {
       ingredients: [
         {
           id: 10, name: 'Farine de blé', slug: 'farine-de-ble', unit: 'kg', price: null,
-          ingredient_category_id: null, pivot: { quantity: '0.500000', group_label: null },
+          ingredient_category_id: null, barcode: null, pivot: { quantity: '0.500000', group_label: null },
         },
         {
           id: 11, name: 'Oeufs', slug: 'oeufs', unit: 'pièce', price: null,
-          ingredient_category_id: null, pivot: { quantity: '4.000000', group_label: null },
+          ingredient_category_id: null, barcode: null, pivot: { quantity: '4.000000', group_label: null },
         },
       ],
       steps: [
@@ -148,8 +150,8 @@ describe('ficheTechniqueToMarkdown', () => {
     expect(reparsed.description).toBe(fiche.description);
     expect(reparsed.equipment).toEqual(fiche.equipment);
     expect(reparsed.ingredients).toEqual([
-      { name: 'Farine de blé', quantity: 0.5, unit: 'kg', group: null },
-      { name: 'Oeufs', quantity: 4, unit: 'pièce', group: null },
+      { name: 'Farine de blé', quantity: 0.5, unit: 'kg', group: null, isComponent: false },
+      { name: 'Oeufs', quantity: 4, unit: 'pièce', group: null, isComponent: false },
     ]);
     expect(reparsed.miseEnPlace).toBe(fiche.mise_en_place);
     expect(reparsed.steps).toEqual([
@@ -175,25 +177,26 @@ describe('ficheTechniqueToMarkdown', () => {
       equipment: null,
       mise_en_place: null,
       plating: null,
+      plating_schema: null,
       chef_tip: null,
       haccp: null,
       conservation: null,
       ingredients: [
         {
           id: 10, name: 'Farine', slug: 'farine', unit: 'kg', price: null,
-          ingredient_category_id: null, pivot: { quantity: '0.250000', group_label: 'Pâte' },
+          ingredient_category_id: null, barcode: null, pivot: { quantity: '0.250000', group_label: 'Pâte' },
         },
         {
           id: 11, name: 'Beurre', slug: 'beurre', unit: 'kg', price: null,
-          ingredient_category_id: null, pivot: { quantity: '0.100000', group_label: 'Pâte' },
+          ingredient_category_id: null, barcode: null, pivot: { quantity: '0.100000', group_label: 'Pâte' },
         },
         {
           id: 12, name: 'Chocolat', slug: 'chocolat', unit: 'kg', price: null,
-          ingredient_category_id: null, pivot: { quantity: '0.150000', group_label: 'Sauce' },
+          ingredient_category_id: null, barcode: null, pivot: { quantity: '0.150000', group_label: 'Sauce' },
         },
         {
           id: 13, name: 'Sel', slug: 'sel', unit: 'pincée', price: null,
-          ingredient_category_id: null, pivot: { quantity: '1.000000', group_label: null },
+          ingredient_category_id: null, barcode: null, pivot: { quantity: '1.000000', group_label: null },
         },
       ],
       steps: [],
@@ -206,10 +209,10 @@ describe('ficheTechniqueToMarkdown', () => {
 
     const reparsed = parseFicheTechniqueMarkdown(markdown);
     expect(reparsed.ingredients).toEqual([
-      { name: 'Farine', quantity: 0.25, unit: 'kg', group: 'Pâte' },
-      { name: 'Beurre', quantity: 0.1, unit: 'kg', group: 'Pâte' },
-      { name: 'Chocolat', quantity: 0.15, unit: 'kg', group: 'Sauce' },
-      { name: 'Sel', quantity: 1, unit: 'pincée', group: 'Divers' },
+      { name: 'Farine', quantity: 0.25, unit: 'kg', group: 'Pâte', isComponent: false },
+      { name: 'Beurre', quantity: 0.1, unit: 'kg', group: 'Pâte', isComponent: false },
+      { name: 'Chocolat', quantity: 0.15, unit: 'kg', group: 'Sauce', isComponent: false },
+      { name: 'Sel', quantity: 1, unit: 'pincée', group: 'Divers', isComponent: false },
     ]);
   });
 });
@@ -245,5 +248,25 @@ describe('parseMultipleFicheTechniques', () => {
     // A non-numeric quantity simply parses as "no quantity" rather than throwing.
     expect(results[1].error).toBeNull();
     expect(results[1].value?.ingredients[0].quantity).toBeNull();
+  });
+});
+
+describe('parseStepLine', () => {
+  it('reads a timer in minutes', () => {
+    expect(parseStepLine('1. Laisser reposer. (30 min)')).toEqual({ instruction: 'Laisser reposer.', timerMinutes: 30 });
+  });
+
+  it('reads a timer in hours, with or without extra minutes', () => {
+    expect(parseStepLine('1. Rôtir au four. (2 h)').timerMinutes).toBe(120);
+    expect(parseStepLine('1. Cuire les haricots. (1 h 30)').timerMinutes).toBe(90);
+    expect(parseStepLine('1. Cuire les haricots. (1h30)').timerMinutes).toBe(90);
+    expect(parseStepLine('1. Cuire les haricots. (1 h 30 min)').timerMinutes).toBe(90);
+  });
+
+  it('leaves a step without a trailing timer untouched', () => {
+    expect(parseStepLine('2. Saler (au goût) et servir.')).toEqual({
+      instruction: 'Saler (au goût) et servir.',
+      timerMinutes: null,
+    });
   });
 });
